@@ -205,6 +205,8 @@ def _replace(variables, match):
     replacements = []
     for key, modify_fn, explode in split_fn(expression):
         if key in variables:
+            if variables[key] is None and format_fn is _format_default:
+                continue
             variable = modify_fn(variables[key])
             replacement = format_fn(
                 explode, separator_char, escape_fn, key, variable)
