@@ -122,3 +122,16 @@ def test_assert_expansion(template, fields, expected):
 
 def test_unicode():
     expand('{/name}', {'name': u'⚐ hello'})
+
+
+@pytest.mark.parametrize('expression', [
+    '{missing}', '{+missing}', '{#missing}', '{.missing}',
+    '{/missing}', '{missing:3}', '{/x,missing,y}',
+])
+def test_none_expands_like_an_absent_string_variable(expression):
+    values = {'x': 'first', 'y': 'last'}
+    assert expand(expression, dict(values, missing=None)) == expand(expression, values)
+
+
+def test_none_keeps_query_parameter_behavior():
+    assert expand('{?x}', {'x': None}) == '?x='
